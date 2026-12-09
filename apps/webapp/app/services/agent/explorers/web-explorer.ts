@@ -8,6 +8,7 @@ import { createAgent } from "~/lib/model.server";
 import { resolveModelForWorkspace } from "~/services/llm-provider.server";
 import { ExplorerResult } from "../types";
 import { keenableGetContents, keenableWebSearch } from "./keenable-web";
+import { aimlapiGetContents, aimlapiWebSearch } from "./aimlapi-web";
 
 const WEB_COMPLEXITY = "medium";
 
@@ -57,9 +58,12 @@ export async function runWebExplorer(
   const exaApiKey = env.EXA_API_KEY;
   // Exa stays the default. Keenable is used only when EXA_API_KEY is unset.
   const keenableApiKey = exaApiKey ? undefined : env.KEENABLE_API_KEY;
-  if (!exaApiKey && !keenableApiKey) {
+  // AI/ML API is used only when neither EXA_API_KEY nor KEENABLE_API_KEY is set.
+  const aimlapiApiKey =
+    exaApiKey || keenableApiKey ? undefined : env.AIMLAPI_API_KEY;
+  if (!exaApiKey && !keenableApiKey && !aimlapiApiKey) {
     logger.warn(
-      "EXA_API_KEY (or KEENABLE_API_KEY) not configured, web search unavailable",
+      "EXA_API_KEY (or KEENABLE_API_KEY / AIMLAPI_API_KEY) not configured, web search unavailable",
     );
     return {
       success: false,
@@ -94,8 +98,11 @@ export async function runWebExplorer(
         toolCalls++;
         logger.info(`WebExplorer: searching - ${query}`);
         try {
+          if (!exa && keenableApiKey) {
+            return await keenableWebSearch(keenableApiKey, query, numResults || 5);
+          }
           if (!exa) {
-            return await keenableWebSearch(keenableApiKey!, query, numResults || 5);
+            return await aimlapiWebSearch(aimlapiApiKey!, query, numResults || 5);
           }
           const results = await exa.searchAndContents(query, {
             numResults: numResults || 5,
@@ -118,7 +125,14 @@ ${highlights || text}`;
             })
             .join("\n\n");
         } catch (error: any) {
-          logger.error(exa ? "Exa search failed" : "Keenable search failed", error);
+          logger.error(
+            exa
+              ? "Exa search failed"
+              : keenableApiKey
+                ? "Keenable search failed"
+                : "AI/ML API search failed",
+            error,
+          );
           return `Search failed: ${error instanceof Error ? error.message : "unknown error"}`;
         }
       },
@@ -140,8 +154,11 @@ ${highlights || text}`;
         toolCalls++;
         logger.info(`WebExplorer: fetching contents - ${urls.join(", ")}`);
         try {
+          if (!exa && keenableApiKey) {
+            return await keenableGetContents(keenableApiKey, urls);
+          }
           if (!exa) {
-            return await keenableGetContents(keenableApiKey!, urls);
+            return await aimlapiGetContents(aimlapiApiKey!, urls);
           }
           const results = await exa.getContents(urls, {
             text: { maxCharacters: 3000 },
@@ -161,7 +178,11 @@ ${r.text || "No content available"}`;
             .join("\n\n---\n\n");
         } catch (error: any) {
           logger.error(
-            exa ? "Exa getContents failed" : "Keenable fetch failed",
+            exa
+              ? "Exa getContents failed"
+              : keenableApiKey
+                ? "Keenable fetch failed"
+                : "AI/ML API fetch failed",
             error,
           );
           return `Failed to fetch content: ${error instanceof Error ? error.message : "unknown error"}`;
