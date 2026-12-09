@@ -172,6 +172,30 @@ MODEL=openrouter/anthropic/claude-3.5-sonnet
 
 ---
 
+## AI/ML API
+
+[AI/ML API](https://aimlapi.com) gives access to models from many providers through one OpenAI-compatible API (`https://api.aimlapi.com/v1`). Get your API key from [aimlapi.com/app/keys](https://aimlapi.com/app/keys).
+
+```bash
+CHAT_PROVIDER=aimlapi
+AIMLAPI_API_KEY=...
+MODEL=aimlapi/openai/gpt-5.2-2025-12-11
+```
+
+Prefix model IDs with `aimlapi/`; the rest is the model ID from the [AI/ML API model list](https://api.aimlapi.com/v1/models). The key is only sent to `api.aimlapi.com`. AI/ML API is used for chat only, so keep an embeddings provider configured (for example `EMBEDDINGS_PROVIDER=local`, or `OPENAI_API_KEY` for the default OpenAI embeddings).
+
+**Models**
+
+| Model ID | Description |
+|---|---|
+| `aimlapi/openai/gpt-5.2-2025-12-11` | GPT-5.2 |
+| `aimlapi/anthropic/claude-sonnet-4.5` | Claude Sonnet 4.5 |
+| `aimlapi/openai/gpt-5-mini` | GPT-5 mini — fast, cost-efficient |
+
+The same key also works as a web search backend, see `AIMLAPI_API_KEY` in [Environment Variables](./environment-variables).
+
+---
+
 ## DeepSeek
 
 Get your API key from [platform.deepseek.com](https://platform.deepseek.com).

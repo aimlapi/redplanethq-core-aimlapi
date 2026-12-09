@@ -15,7 +15,7 @@ CORE runs as a set of Docker containers: the web app, PostgreSQL, Neo4j (memory 
 npm install -g @redplanethq/corebrain && corebrain setup
 ```
 
-The wizard asks for an install directory, an AI provider (OpenAI / Anthropic / Google / Ollama / Azure / OpenRouter / DeepSeek / Vercel / Groq / Mistral / xAI), the API key, and a chat model. It auto-generates `SESSION_SECRET`, `ENCRYPTION_KEY`, `MAGIC_LINK_SECRET`, and the Neo4j password, drops a `docker-compose.yaml` + `.env` into the directory you picked, and runs `docker compose up -d` for you.
+The wizard asks for an install directory, an AI provider (OpenAI / Anthropic / Google / Ollama / Azure / OpenRouter / DeepSeek / Vercel / Groq / Mistral / xAI / AI/ML API), the API key, and a chat model. It auto-generates `SESSION_SECRET`, `ENCRYPTION_KEY`, `MAGIC_LINK_SECRET`, and the Neo4j password, drops a `docker-compose.yaml` + `.env` into the directory you picked, and runs `docker compose up -d` for you.
 
 **Verify:** Open [http://localhost:3033](http://localhost:3033) — you should see the CORE login screen. If it doesn't load, check logs with `docker compose logs -f webapp` from your install directory.
 

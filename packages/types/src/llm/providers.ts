@@ -172,6 +172,16 @@ export const PROVIDER_SPECS: Record<string, ProviderSpec> = {
     defaultChatModel: "grok-3-mini",
     modelHint: "Use model IDs like grok-3-mini",
   },
+  aimlapi: {
+    id: "aimlapi",
+    label: "AI/ML API",
+    serverDefault: true,
+    byokSupported: true,
+    apiKeyVar: "AIMLAPI_API_KEY",
+    apiKeyPlaceholder: "...",
+    defaultChatModel: "aimlapi/openai/gpt-5.2-2025-12-11",
+    modelHint: "Use model IDs like aimlapi/openai/gpt-5.2-2025-12-11",
+  },
 };
 
 export const ALL_PROVIDERS = Object.keys(PROVIDER_SPECS);

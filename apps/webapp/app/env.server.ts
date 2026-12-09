@@ -106,6 +106,8 @@ const EnvironmentSchema = z
     GROQ_API_KEY: z.string().optional(),
     MISTRAL_API_KEY: z.string().optional(),
     XAI_API_KEY: z.string().optional(),
+    // AI/ML API: chat models (`aimlapi/<model>`) and the web search fallback.
+    AIMLAPI_API_KEY: z.string().optional(),
     AZURE_API_KEY: z.string().optional(),
     AZURE_BASE_URL: z.string().optional(),
 

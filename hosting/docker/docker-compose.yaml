@@ -34,6 +34,7 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GOOGLE_GENERATIVE_AI_API_KEY=${GOOGLE_GENERATIVE_AI_API_KEY}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - AIMLAPI_API_KEY=${AIMLAPI_API_KEY:-}
       - CHAT_PROVIDER=${CHAT_PROVIDER}
       - LLM_TOLERANT_OUTPUT=${LLM_TOLERANT_OUTPUT:-}
       - EMBEDDINGS_PROVIDER=${EMBEDDINGS_PROVIDER}
@@ -59,7 +60,8 @@ services:
       - RESEND_API_KEY=${RESEND_API_KEY}
       - COHERE_API_KEY=${COHERE_API_KEY}
       # Web search (optional). Exa is used when EXA_API_KEY is set; Keenable only
-      # when EXA_API_KEY is empty and KEENABLE_API_KEY is set. Neither: web search is off.
+      # when EXA_API_KEY is empty and KEENABLE_API_KEY is set; AI/ML API (AIMLAPI_API_KEY,
+      # above) only when both are empty. None: web search is off.
       - EXA_API_KEY=${EXA_API_KEY:-}
       - KEENABLE_API_KEY=${KEENABLE_API_KEY:-}
       - QUEUE_PROVIDER=${QUEUE_PROVIDER}

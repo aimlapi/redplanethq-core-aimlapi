@@ -18,6 +18,7 @@ import {
 
 import { createOllama } from "ollama-ai-provider-v2";
 import { createAzure } from "@ai-sdk/azure";
+import { createAimlapiChatModel } from "~/lib/aimlapi.server";
 import {
   getDefaultChatProviderType,
   getDefaultChatModelId,
@@ -89,6 +90,7 @@ function inferProvider(modelId: string): string {
   if (modelId.startsWith("groq/")) return "groq";
   if (modelId.startsWith("vercel/")) return "vercel";
   if (modelId.startsWith("azure/")) return "azure";
+  if (modelId.startsWith("aimlapi/")) return "aimlapi";
   return getDefaultChatProviderType();
 }
 
@@ -136,6 +138,17 @@ export const getModel = (takeModel?: string) => {
   const model = takeModel || getDefaultChatModelId();
   const provider = getProvider(model);
   const modelId = getModelId(model);
+
+  // AI/ML API: OpenAI-compatible chat/completions on a fixed host. Mastra's
+  // router doesn't know this provider, so build the model directly. Only an
+  // explicit `aimlapi/` prefix gets here, so other deployments are unaffected.
+  if (provider === "aimlapi") {
+    const apiKey = resolveApiKey("aimlapi");
+    if (!apiKey) {
+      throw new Error("AI/ML API model selected but AIMLAPI_API_KEY is not configured.");
+    }
+    return createAimlapiChatModel(modelId, apiKey);
+  }
 
   // Ollama: use direct AI SDK provider (needs custom URL)
   if (provider === "ollama" || getDefaultChatProviderType() === "ollama") {
@@ -277,6 +290,20 @@ export function createAgent(
       id: `model-call-${modelString}`,
       name: `Model Call (${modelString})`,
       model: azureClient(modelId) as any,
+      instructions: instructions || "",
+      ...(tools && { tools }),
+    });
+  }
+
+  // AI/ML API (BYOK or server key): direct chat/completions model, see getModel.
+  if (provider === "aimlapi") {
+    const model = options?.apiKey
+      ? createAimlapiChatModel(getModelId(modelString), options.apiKey)
+      : getModel(modelString);
+    return new Agent({
+      id: `model-call-${modelString}`,
+      name: `Model Call (${modelString})`,
+      model: model as any,
       instructions: instructions || "",
       ...(tools && { tools }),
     });
@@ -493,8 +520,9 @@ function needsTolerantParsing(model: string, workspaceBaseUrl?: string): boolean
   // proxy (CLIProxyAPI, Vercel AI Gateway, etc.) — always tolerant.
   const isWorkspaceProxy = provider === "openai" && !!workspaceBaseUrl;
   const isOllama = provider === "ollama" || getDefaultChatProviderType() === "ollama";
-  const isOpenRouter = provider === "openrouter";
-  return isServerProxyChatMode || isWorkspaceProxy || isOllama || isOpenRouter;
+  // AI/ML API is a gateway in the same sense as OpenRouter.
+  const isGateway = provider === "openrouter" || provider === "aimlapi";
+  return isServerProxyChatMode || isWorkspaceProxy || isOllama || isGateway;
 }
 
 export async function makeStructuredModelCall<T extends z.ZodType>(

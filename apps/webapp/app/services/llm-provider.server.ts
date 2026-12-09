@@ -375,6 +375,7 @@ const ENV_KEY_MAP: Record<string, string | undefined> = {
   xai: env.XAI_API_KEY,
   ollama: env.OLLAMA_URL,
   azure: env.AZURE_API_KEY,
+  aimlapi: env.AIMLAPI_API_KEY,
 };
 
 export async function getProviders(workspaceId?: string) {
@@ -725,6 +726,7 @@ function inferProviderFromModelId(modelId: string): string {
   if (modelId.startsWith("groq/")) return "groq";
   if (modelId.startsWith("vercel/")) return "vercel";
   if (modelId.startsWith("azure/")) return "azure";
+  if (modelId.startsWith("aimlapi/")) return "aimlapi";
   return env.CHAT_PROVIDER;
 }
 
@@ -807,6 +809,22 @@ export async function resolveModelConfig(
   if (providerType === "ollama") {
     return {
       modelConfig: getModel(modelString) as unknown as ModelConfig,
+      isBYOK,
+    };
+  }
+
+  // AI/ML API: not a Mastra router provider either. Build the chat/completions
+  // model on its fixed host with the workspace BYOK key or AIMLAPI_API_KEY.
+  if (providerType === "aimlapi") {
+    if (!apiKey) {
+      throw new Error("AI/ML API model selected but AIMLAPI_API_KEY is not configured.");
+    }
+    const { createAimlapiChatModel } = await import("~/lib/aimlapi.server");
+    return {
+      modelConfig: createAimlapiChatModel(
+        getModelId(modelString),
+        apiKey,
+      ) as unknown as ModelConfig,
       isBYOK,
     };
   }
